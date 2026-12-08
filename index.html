@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>娱乐圈黑话等级测试</title>
+<style>
+  @property --p {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #111;
+    --card: #1a1a1a;
+    --border: #2e2e2e;
+    --text: #f2f2f2;
+    --muted: #8a8a8a;
+    --yellow: #E8FF00;
+    --pink: #FF2E88;
+    --blue: #00E5FF;
+    --gold: #FFD700;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 20px calc(32px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; animation: fadeIn .35s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== 开场页 ===== */
+  .start-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  .eyebrow {
+    align-self: flex-start;
+    background: var(--yellow);
+    color: #111;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transform: skew(-6deg);
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    transform: skew(-3deg);
+    margin-bottom: 16px;
+  }
+
+  h1 .hl {
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 rgba(255, 46, 136, .45);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .rules { display: flex; gap: 10px; margin-bottom: 32px; }
+
+  .rule-item {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .rule-item .rule-num {
+    display: block;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--yellow);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 16px;
+    padding: 18px 24px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+    width: 100%;
+  }
+
+  .btn.primary {
+    background: var(--yellow);
+    color: #111;
+    box-shadow: 0 6px 0 #9ba800;
+  }
+
+  .btn.primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #9ba800; }
+
+  .btn.ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn.ghost:active { transform: scale(.98); }
+
+  /* ===== 答题页 ===== */
+  .quiz-header { margin-bottom: 26px; }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .q-count { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .q-count b { color: var(--yellow); font-size: 22px; font-weight: 900; }
+  .q-level-tag { font-size: 12px; font-weight: 800; color: var(--blue); letter-spacing: 1px; }
+
+  .progress-track {
+    height: 8px;
+    background: #262626;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--blue), var(--yellow));
+    border-radius: 99px;
+    transition: width .4s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  .q-card { margin-bottom: 4px; }
+
+  .q-level {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(0, 229, 255, .12);
+    color: var(--blue);
+    margin-bottom: 14px;
+  }
+
+  .q-text {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .2px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-align: left;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.45;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .1s;
+    width: 100%;
+  }
+
+  .option:active { transform: scale(.985); }
+
+  .opt-letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #2a2a2a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+    transition: background .2s, color .2s;
+  }
+
+  .opt-text { flex: 1; padding-top: 2px; }
+
+  .option.correct {
+    border-color: var(--blue);
+    background: rgba(0, 229, 255, .1);
+    animation: pop .35s ease;
+  }
+
+  .option.correct .opt-letter { background: var(--blue); color: #111; }
+
+  .option.wrong {
+    border-color: var(--pink);
+    background: rgba(255, 46, 136, .1);
+    animation: shake .4s ease;
+  }
+
+  .option.wrong .opt-letter { background: var(--pink); color: #fff; }
+
+  .option.disabled { pointer-events: none; }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+
+  .explain {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 16px;
+    background: #161616;
+    border: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease;
+  }
+
+  .explain.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .explain-tag { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+  .explain-tag.ok { color: var(--blue); }
+  .explain-tag.bad { color: var(--pink); }
+  .explain p { font-size: 15px; line-height: 1.7; color: #cfcfcf; }
+
+  .quiz-footer { margin-top: auto; padding-top: 26px; }
+
+  #btn-next:not(.hidden) { animation: fadeIn .3s ease; }
+
+  .hidden { display: none !important; }
+
+  /* ===== 结果页 ===== */
+  .result-wrap { flex: 1; display: flex; flex-direction: column; }
+
+  .result-hero { text-align: center; padding: 20px 0 22px; }
+
+  .rank-emoji {
+    font-size: 54px;
+    line-height: 1;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .rank-level {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .rank-title {
+    font-size: 38px;
+    font-weight: 900;
+    transform: skew(-3deg);
+    margin-bottom: 22px;
+    letter-spacing: -1px;
+  }
+
+  .score-ring {
+    width: 132px;
+    height: 132px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: conic-gradient(var(--ring-color, var(--yellow)) calc(var(--p) * 1%), #262626 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: --p .8s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+
+  .score-inner { position: relative; z-index: 1; text-align: center; }
+  .score-inner .num { font-size: 36px; font-weight: 900; line-height: 1; }
+  .score-inner .den { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .score-caption {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .card-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+
+  .comment-text { font-size: 16px; line-height: 1.65; }
+
+  .blind-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .blind-tag {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(255, 46, 136, .12);
+    color: var(--pink);
+    border: 1px solid rgba(255, 46, 136, .3);
+  }
+
+  .blind-none { font-size: 15px; color: var(--yellow); font-weight: 700; }
+
+  .share-box {
+    background: #161616;
+    border: 1px dashed #3a3a3a;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 14px;
+    color: #bbb;
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 44px;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--yellow);
+    color: #111;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px 26px;
+    border-radius: 99px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 开场页 ============ -->
+  <section class="screen active" id="screen-start">
+    <div class="start-wrap">
+      <span class="eyebrow">娱乐圈黑话测试</span>
+      <h1>测测你的<br><span class="hl">黑话浓度</span></h1>
+      <p class="subtitle">想快速融入饭圈、看懂粉丝们的“暗号”？15 道题，从吃瓜路人到娱乐圈活化石，看看你在哪一层。</p>
+      <div class="rules">
+        <div class="rule-item"><span class="rule-num">15</span>道题</div>
+        <div class="rule-item"><span class="rule-num">4</span>选 1</div>
+        <div class="rule-item"><span class="rule-num">5</span>个等级</div>
+      </div>
+      <button class="btn primary" id="btn-start">开始测试</button>
+    </div>
+  </section>
+
+  <!-- ============ 答题页 ============ -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <div class="q-count">第 <b id="q-index">1</b> / 15 题</div>
+        <div class="q-level-tag" id="q-level-tag">Lv.1 入门</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-level" id="q-level">Lv.1 入门</div>
+      <p class="q-text" id="q-text"></p>
+    </div>
+
+    <div class="options" id="options"></div>
+
+    <div class="explain" id="explain">
+      <div class="explain-tag" id="explain-tag"></div>
+      <p id="explain-text"></p>
+    </div>
+
+    <div class="quiz-footer">
+      <button class="btn primary hidden" id="btn-next">下一题</button>
+    </div>
+  </section>
+
+  <!-- ============ 结果页 ============ -->
+  <section class="screen" id="screen-result">
+    <div class="result-wrap">
+      <div class="result-hero">
+        <span class="rank-emoji" id="rank-emoji">🍉</span>
+        <div class="rank-level" id="rank-level">LV.1</div>
+        <div class="rank-title" id="rank-title">纯路人</div>
+        <div class="score-ring" id="score-ring">
+          <div class="score-inner">
+            <div class="num" id="score-num">0</div>
+            <div class="den">/ 15 题</div>
+          </div>
+        </div>
+        <div class="score-caption" id="score-caption">答对 0 题</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">毒舌点评</div>
+        <div class="comment-text" id="comment-text"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">你的知识盲区</div>
+        <div class="blind-list" id="blind-list"></div>
+      </div>
+
+      <div class="share-box" id="share-box"></div>
+
+      <div class="result-actions">
+        <button class="btn primary" id="btn-restart">再测一次</button>
+        <button class="btn ghost" id="btn-copy">复制分享文案</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   题库：58 道题，4 个难度档，拼音缩写题 17 道
+   每个干扰项都尽量用「圈内真实存在的相近概念」，
+   正确答案与干扰项之间只有细节差别，避免一眼假。
+   ============================================================ */
+const POOL = [
+  /* ===== Lv.1 入门（8 中文 + 2 缩写） ===== */
+  { level: 1, isAbbr: false, tag: '塌房',
+    q: '「塌房」是什么意思？',
+    options: [
+      '偶像爆出丑闻、人设崩塌等负面事件',
+      '偶像的作品被下架、代言被撤',
+      '偶像被公司雪藏，暂停活动',
+      '粉丝集体宣布脱粉'
+    ],
+    answer: 0,
+    explain: '塌房指偶像爆出恋爱、丑闻等，导致粉丝心中完美形象崩塌。作品下架叫“翻车”，被公司暂停活动叫“雪藏”，集体脱粉叫“脱粉潮”。' },
+
+  { level: 1, isAbbr: false, tag: '顶流',
+    q: '「顶流」指的是？',
+    options: [
+      '当下最当红、粉丝基数和商业价值最高的明星',
+      '粉丝数量最多、超话签到第一的明星',
+      '公司资源最好、作品最多的艺人',
+      '热搜上得最频繁的明星'
+    ],
+    answer: 0,
+    explain: '顶流 = 顶级流量，指当下最当红、商业价值最高的明星。粉丝多不等于顶流，资源好叫“资源咖”，热搜多叫“热搜包年”。' },
+
+  { level: 1, isAbbr: false, tag: '出圈',
+    q: '某段舞台视频「出圈了」，意思是？',
+    options: [
+      '火到了粉丝圈之外，被大众熟知',
+      '被平台推荐到首页，播放量暴涨',
+      '偶像宣布退出所在团体',
+      '粉丝把视频搬到了其他平台'
+    ],
+    answer: 0,
+    explain: '出圈指内容火到原本的粉丝圈层之外，被大众看到。平台推荐叫“上首页”，退出团体叫“退团”。' },
+
+  { level: 1, isAbbr: false, tag: '营业',
+    q: '粉丝催偶像「营业」，是在催什么？',
+    options: [
+      '发自拍、发动态、和粉丝互动',
+      '接商业代言、参加品牌活动',
+      '开直播带货',
+      '发布新专辑或新作品'
+    ],
+    answer: 0,
+    explain: '营业指明星主动发动态、发照片、与粉丝互动。接代言叫“商务”，开直播叫“带货”，发新作叫“回归”。' },
+
+  { level: 1, isAbbr: false, tag: '恰饭',
+    q: 'UP 主说这条视频是「恰饭视频」，意思是？',
+    options: [
+      '接了广告、有商业合作',
+      '视频内容是吃饭探店',
+      '粉丝投稿、没有收益',
+      '平台补贴的推广内容'
+    ],
+    answer: 0,
+    explain: '恰饭是“吃饭”的谐音，指内容创作者接广告赚钱。纯粉丝自发安利叫“自来水”。' },
+
+  { level: 1, isAbbr: false, tag: '打投',
+    q: '选秀期间粉丝「打投」，指的是？',
+    options: [
+      '打榜和投票，为偶像刷数据、争排名',
+      '打击黑粉、举报恶意言论',
+      '打赏和投资偶像的副业',
+      '打卡签到、投稿安利'
+    ],
+    answer: 0,
+    explain: '打投 = 打榜 + 投票。粉丝通过投票、刷数据帮偶像争取排名。举报黑粉叫“反黑”。' },
+
+  { level: 1, isAbbr: false, tag: '控评',
+    q: '粉丝组织「控评」，是在做什么？',
+    options: [
+      '用大量正面评论刷掉负面声音，控制评论区',
+      '举报负面评论，要求平台删除',
+      '禁止粉丝在评论区互相争吵',
+      '给偶像每条微博点赞、转发、评论'
+    ],
+    answer: 0,
+    explain: '控评指粉丝有组织地在评论区刷好评、点赞自家，把负面评论压下去。举报负面叫“反黑”，轮转微博叫“轮博”。' },
+
+  { level: 1, isAbbr: false, tag: '脱粉',
+    q: '粉丝宣布「脱粉」，意思是？',
+    options: [
+      '不再喜欢这个偶像了',
+      '退出粉丝群、不再参与应援',
+      '从唯粉转为团粉',
+      '暂时不关注偶像，过段时间再回来'
+    ],
+    answer: 0,
+    explain: '脱粉指不再喜欢这个偶像。退群叫“退群”，转换身份叫“转担”，暂时淡出叫“淡圈”。' },
+
+  { level: 1, isAbbr: true, tag: 'gkd',
+    q: '评论区有人催「gkd gkd」，是在催什么？',
+    options: [
+      '搞快点，催更新、催发布',
+      '赶快定，催做决定',
+      '高考点，指考试重点',
+      '公开的，指可以公开的内容'
+    ],
+    answer: 0,
+    explain: 'gkd = 搞快点。用来催更、催发布、催进度。' },
+
+  { level: 1, isAbbr: true, tag: 'dddd',
+    q: '粉丝说「dddd，不用多解释」，这里的「dddd」是？',
+    options: [
+      '懂的都懂',
+      '大大的，表示程度深',
+      '到底的，表示彻底',
+      '打打的，表示催促'
+    ],
+    answer: 0,
+    explain: 'dddd = 懂的都懂。表示圈内人都明白，不需要展开解释。' },
+
+  /* ===== Lv.2 进阶（12 中文 + 5 缩写） ===== */
+  { level: 2, isAbbr: false, tag: '本命',
+    q: '粉丝说「XXX 是我的本命」，意思是？',
+    options: [
+      '最喜欢、最偏爱、不可替代的偶像',
+      '入坑后第一个喜欢的偶像',
+      '只喜欢、不磕 CP 的那一位',
+      '粉丝群里公认的官方 CP'
+    ],
+    answer: 0,
+    explain: '本命指最喜欢、不可替代的那一位。入坑的第一个叫“初心”，官方配对叫“官配”。' },
+
+  { level: 2, isAbbr: false, tag: '墙头',
+    q: '粉丝说「他是我墙头之一」，意思是？',
+    options: [
+      '除了本命之外，偶尔有好感、会关注的艺人',
+      '从本命那里爬墙过去、新喜欢上的偶像',
+      '站姐跟拍时最喜欢蹲守的位置',
+      '粉丝群里负责管理秩序的粉头'
+    ],
+    answer: 0,
+    explain: '墙头指本命之外偶尔好感、会关注的艺人。真正转移阵地叫“爬墙”，粉头指粉丝组织管理者。' },
+
+  { level: 2, isAbbr: false, tag: '唯粉',
+    q: '「唯粉」指的是？',
+    options: [
+      '只喜欢团体中某一个成员，不关注队友也不磕 CP',
+      '喜欢整个团体、希望所有成员共同发展的粉丝',
+      '喜欢把两位偶像配对、磕互动的粉丝',
+      '不混圈、不打投、只看作品的佛系粉丝'
+    ],
+    answer: 0,
+    explain: '唯粉只专注团体中某一位成员。B 是团粉，C 是 CP 粉，D 是散粉。' },
+
+  { level: 2, isAbbr: false, tag: '团粉',
+    q: '「团粉」是什么样的粉丝？',
+    options: [
+      '喜欢整个团体，希望所有成员共同发展',
+      '只喜欢团体中某一个成员的粉丝',
+      '组织团体应援的后援会管理层',
+      '同时喜欢多个团体的粉丝'
+    ],
+    answer: 0,
+    explain: '团粉喜欢整个团体。只喜欢一个成员叫“唯粉”，同时喜欢多个团叫“多担”。' },
+
+  { level: 2, isAbbr: false, tag: 'CP粉',
+    q: '「CP 粉」指的是？',
+    options: [
+      '喜欢将两位偶像配对、磕他们互动的粉丝',
+      '只喜欢团体中某一个成员的粉丝',
+      '专门给偶像 P 图、做同人图的粉丝',
+      '负责运营 CP 超话的管理员'
+    ],
+    answer: 0,
+    explain: 'CP 粉磕两位偶像的配对和互动。P 图做同人叫“美工/产粮”，超话管理员叫“主持”。' },
+
+  { level: 2, isAbbr: false, tag: '妈粉',
+    q: '「妈粉」是什么样的粉丝？',
+    options: [
+      '像妈妈一样疼爱、照顾偶像，常把偶像叫“我儿子”',
+      '年龄较大的女性粉丝，泛指 30 岁以上',
+      '负责照顾偶像日常起居的工作人员',
+      '偶像本人母亲的粉丝'
+    ],
+    answer: 0,
+    explain: '妈粉是以长辈心态疼爱、操心偶像的粉丝。按年龄划分的叫“姐姐粉/阿姨粉”。' },
+
+  { level: 2, isAbbr: false, tag: '散粉',
+    q: '「散粉」指的是？',
+    options: [
+      '喜欢某个艺人，但不混圈、不打投控评，只看作品和舞台',
+      '只关注作品、从不为偶像花一分钱的粉丝',
+      '没有加入任何粉丝群的野生粉丝',
+      '同时喜欢好几个团体、到处吃瓜的粉丝'
+    ],
+    answer: 0,
+    explain: '散粉是不参与打投控评的佛系粉丝。只看不花钱叫“白嫖”，同时喜欢多个叫“多担”。' },
+
+  { level: 2, isAbbr: false, tag: '氪金',
+    q: '粉丝群里问「这次回归大家氪金了吗」，这里的氪金指？',
+    options: [
+      '为偶像花钱买专辑、周边、代言产品',
+      '为偶像打榜投票、刷数据',
+      '在游戏里充值买皮肤',
+      '为偶像写长文控评、反黑'
+    ],
+    answer: 0,
+    explain: '饭圈“氪金”指为偶像花钱消费。打榜投票叫“打投”，游戏充值才是氪金原义。' },
+
+  { level: 2, isAbbr: false, tag: '反黑',
+    q: '粉丝站组织「反黑」，是在做什么？',
+    options: [
+      '举报恶意言论和造谣内容，反击黑粉',
+      '把黑粉拉黑、禁止评论',
+      '删除超话里所有负面帖子',
+      '粉丝之间互相攻击、清理门户'
+    ],
+    answer: 0,
+    explain: '反黑指举报造谣、抹黑内容并发布澄清。拉黑叫“拉黑”，删负面叫“净化”，粉丝互撕叫“内撕”。' },
+
+  { level: 2, isAbbr: false, tag: '爬墙',
+    q: '粉丝说「我爬墙了」，意思是？',
+    options: [
+      '从喜欢一个偶像转为喜欢另一个，或同时喜欢多个',
+      '翻墙去外网追星、看物料',
+      '站姐跟拍时翻越围栏、抢占机位',
+      '除了本命外偶尔有好感的艺人'
+    ],
+    answer: 0,
+    explain: '爬墙指转移阵地、喜欢上别的偶像。翻墙追星叫“翻墙”，本命之外的叫“墙头”。' },
+
+  { level: 2, isAbbr: false, tag: '秒切',
+    q: '粉丝说这次代言「秒切了」，意思是？',
+    options: [
+      '商品上架瞬间被抢光，用来证明偶像带货能力',
+      '演唱会门票一秒售罄',
+      '粉丝快速切换偶像、爬墙',
+      '视频平台秒开、不卡顿'
+    ],
+    answer: 0,
+    explain: '秒切指商品上架瞬间被粉丝抢光，证明带货力。门票秒空叫“秒罄”，换偶像叫“爬墙”。' },
+
+  { level: 2, isAbbr: false, tag: '番位',
+    q: '影视剧里争「番位」，争的是？',
+    options: [
+      '演员在宣传物料中的排名次序，代表咖位和待遇',
+      '演员的片酬高低和分成比例',
+      '剧集播出的顺序和排播档期',
+      '粉丝打投、应援的最终名次'
+    ],
+    answer: 0,
+    explain: '番位指演员在宣传、海报、片头中的排名顺序，一番即排第一的主演。' },
+
+  { level: 2, isAbbr: true, tag: 'srds',
+    q: '超话里有人发：「srds，这次造型真的不行」。这里的「srds」是？',
+    options: [
+      '虽然但是，先承认前面的话再转折',
+      '说实话，直接表达真实想法',
+      '是的但是，肯定对方再补充',
+      '虽然如此，表示让步'
+    ],
+    answer: 0,
+    explain: 'srds = 虽然但是。饭圈常用转折开头，先承认前面的话，再表达不同意见。' },
+
+  { level: 2, isAbbr: true, tag: 'kswl',
+    q: 'CP 粉看到两人互动后刷「kswl」，意思是？',
+    options: [
+      '磕死我了，被甜到了',
+      '哭死我了，被虐到了',
+      '看死我了，盯得太久',
+      '开心死了，非常快乐'
+    ],
+    answer: 0,
+    explain: 'kswl = 磕死我了。CP 粉用来表达被两人的互动甜到、磕到上头。' },
+
+  { level: 2, isAbbr: true, tag: 'tcl',
+    q: '粉丝心疼偶像时说「tcl」，是在说什么？',
+    options: [
+      '太惨了',
+      '太丑了',
+      '太菜了',
+      '太吵了'
+    ],
+    answer: 0,
+    explain: 'tcl = 太惨了。粉丝用来表达心疼偶像遭遇。' },
+
+  { level: 2, isAbbr: true, tag: 'hyh',
+    q: '超话公告写「详情请看 hyh」，这里的「hyh」指？',
+    options: [
+      '后援会',
+      '好友会',
+      '花园会',
+      '发布会'
+    ],
+    answer: 0,
+    explain: 'hyh = 后援会。粉丝为支持偶像成立的官方或民间组织。' },
+
+  { level: 2, isAbbr: true, tag: 'bp',
+    q: '超话里说「拒绝 bp，请支持正版」，bp 指的是？',
+    options: [
+      '白嫖，只看不花钱，不买专辑周边也不参与打投',
+      '白板，指没抢到票、只能看直播的粉丝',
+      '帮拍，代拍的一种，帮别人拍偶像',
+      '爆棚，指人气爆满、场场售罄'
+    ],
+    answer: 0,
+    explain: 'bp = 白嫖。指只享受偶像内容却不花钱、不付出的行为。帮拍叫“代拍”。' },
+
+  /* ===== Lv.3 高手（12 中文 + 7 缩写） ===== */
+  { level: 3, isAbbr: false, tag: '毒唯',
+    q: '「毒唯」是什么样的粉丝？',
+    options: [
+      '只喜欢某一位成员，并攻击队友或其他粉丝的极端唯粉',
+      '喜欢团体所有成员、但每个都投入极深的粉丝',
+      '专门黑某个明星、长期造谣的职业黑粉',
+      '因爱生恨、脱粉后反过来黑偶像的粉丝'
+    ],
+    answer: 0,
+    explain: '毒唯是极端唯粉，只爱一人且攻击他人。职业黑粉叫“黑子”，脱粉回踩叫“回踩”。' },
+
+  { level: 3, isAbbr: false, tag: '回踩',
+    q: '「回踩」指的是？',
+    options: [
+      '脱粉后反过来黑自己曾经喜欢的偶像',
+      '演唱会结束后回到场地踩点、合影留念',
+      '粉丝之间互相攻击、踩一捧一',
+      '反复观看偶像的舞台、循环播放'
+    ],
+    answer: 0,
+    explain: '回踩指脱粉后反过来黑曾经喜欢的偶像。踩一捧一叫“拉踩”，循环观看叫“循环”。' },
+
+  { level: 3, isAbbr: false, tag: '洗地',
+    q: '「洗地」指的是？',
+    options: [
+      '为偶像的负面新闻或过错强行辩解、洗白',
+      '演唱会结束后粉丝自发清理现场垃圾',
+      '在超话里清理黑帖、删除负面内容',
+      '把偶像的旧图重新修图后发布'
+    ],
+    answer: 0,
+    explain: '洗地指为偶像的负面强行辩解。清理黑帖叫“净化/反黑”，修旧图叫“修图/二创”。' },
+
+  { level: 3, isAbbr: false, tag: '皇族',
+    q: '选秀里说的「皇族」，指的是？',
+    options: [
+      '被公司或节目组力捧、资源远超其实力的艺人',
+      '粉丝氪金最多、贡献最大的顶级土豪粉',
+      '出身显赫、家世背景强的艺人',
+      '后援会的核心管理层、粉头'
+    ],
+    answer: 0,
+    explain: '皇族指被公司或节目组强捧、资源远超实力的艺人。土豪粉叫“氪金大佬”，管理层叫“粉头”。' },
+
+  { level: 3, isAbbr: false, tag: '糊',
+    q: '网友说某明星「糊了」，意思是？',
+    options: [
+      '过气、不火、没有大众认知度',
+      '作品评分低、口碑差、扑街了',
+      '被平台限流、发不出内容',
+      '被黑粉围攻、口碑崩塌'
+    ],
+    answer: 0,
+    explain: '糊指过气、不火。作品口碑差叫“扑”，被限流叫“限流”，口碑崩塌叫“翻车”。' },
+
+  { level: 3, isAbbr: false, tag: '应援',
+    q: '粉丝为偶像做「应援」，指的是？',
+    options: [
+      '组织加油活动，包括灯牌、手幅、礼物等',
+      '在演唱会上与偶像互动、喊口号',
+      '在超话里为偶像刷数据、打榜',
+      '后援会发布官方声明、公告'
+    ],
+    answer: 0,
+    explain: '应援指粉丝组织的加油活动，如灯牌、手幅、礼物。现场互动叫“喊 call”，刷数据叫“打投”。' },
+
+  { level: 3, isAbbr: false, tag: '手幅',
+    q: '演唱会现场粉丝举的「手幅」，是？',
+    options: [
+      '粉丝自制或官方应援的小横幅',
+      '粉丝举的灯牌',
+      '演唱会门票的副券',
+      '印着偶像名字的应援扇'
+    ],
+    answer: 0,
+    explain: '手幅是粉丝自制或官方应援的小横幅。灯牌是发光的牌子，应援扇是印字的扇子。' },
+
+  { level: 3, isAbbr: false, tag: '直拍',
+    q: '「直拍」指的是？',
+    options: [
+      '专注于某位偶像的单独舞台拍摄视频',
+      '粉丝在演唱会现场用手机直播',
+      '官方发布的完整舞台视频',
+      '站姐拍的偶像日常生活 vlog'
+    ],
+    answer: 0,
+    explain: '直拍是专注某位偶像的单独舞台视频。官方完整版叫“官拍/全场”，日常视频叫“vlog”。' },
+
+  { level: 3, isAbbr: false, tag: '站姐',
+    q: '「站姐」指的是？',
+    options: [
+      '运营粉丝站、长期跟拍偶像的核心粉丝，通常有专业设备',
+      '超话里负责签到打卡的管理员',
+      '后援会负责组织应援的负责人',
+      '在机场蹲守偶像的私生饭'
+    ],
+    answer: 0,
+    explain: '站姐指运营粉丝站、长期跟拍的核心粉丝。超话管理员叫“主持”，后援会负责人叫“粉头”。' },
+
+  { level: 3, isAbbr: false, tag: '荧光海',
+    q: '演唱会上的「荧光海」指的是？',
+    options: [
+      '全场粉丝打开荧光棒，汇成的壮观灯海',
+      '演唱会现场的激光灯光秀',
+      '粉丝在超话刷屏形成的评论区景象',
+      '应援色统一后形成的彩色人浪'
+    ],
+    answer: 0,
+    explain: '荧光海指全场粉丝打开荧光棒汇成的灯海。应援色统一形成的是“应援色海洋/人浪”。' },
+
+  { level: 3, isAbbr: false, tag: '私生',
+    q: '「私生饭」指的是？',
+    options: [
+      '跟踪、偷拍、骚扰明星私生活的极端粉丝',
+      '私底下默默支持、不公开的粉丝',
+      '专门蹲守机场的站姐',
+      '购买偶像私人物品的粉丝'
+    ],
+    answer: 0,
+    explain: '私生饭指跟踪、偷拍、蹲守明星私生活的极端粉丝，严重侵犯隐私。' },
+
+  { level: 3, isAbbr: false, tag: '拉踩',
+    q: '「拉踩」是指？',
+    options: [
+      '通过贬低其他艺人，来抬高自家偶像',
+      '拉着别人一起踩踏、攻击',
+      '在评论区互相拉扯、争吵',
+      '拉票和踩票，选秀中的两种操作'
+    ],
+    answer: 0,
+    explain: '拉踩指通过贬低其他艺人来抬高自家偶像。单纯互撕叫“撕逼”，投票叫“打投”。' },
+
+  { level: 3, isAbbr: true, tag: 'xfxy',
+    q: '网友评价某明星「自带 xfxy 体质」，意思是？',
+    options: [
+      '腥风血雨，一出现就容易引发争议和骂战',
+      '幸福喜悦，人缘好、路人缘佳',
+      '小风小雨，没什么热度、很平淡',
+      '心烦意乱，状态不好、情绪低落'
+    ],
+    answer: 0,
+    explain: 'xfxy = 腥风血雨。形容某明星一出现就容易引发大规模争议、撕逼和骂战。' },
+
+  { level: 3, isAbbr: true, tag: 'szd',
+    q: 'CP 粉激动地说「szd！」，是在表达什么？',
+    options: [
+      '是真的，坚信两人有真感情',
+      '是假的，只是营业、不必当真',
+      '收到了，已经了解情况',
+      '死定了，事情闹大了'
+    ],
+    answer: 0,
+    explain: 'szd = 是真的。CP 粉用来表示坚信两人的感情/互动是真实的。' },
+
+  { level: 3, isAbbr: true, tag: 'jms',
+    q: '粉丝群公告写「jms 注意查收」，这里的「jms」指？',
+    options: [
+      '姐妹们',
+      '节目们',
+      '家人们',
+      '见面时'
+    ],
+    answer: 0,
+    explain: 'jms = 姐妹们。粉丝群内对女性粉丝的称呼。' },
+
+  { level: 3, isAbbr: true, tag: 'rs',
+    q: '超话里说「这个 rs 别点」，rs 指的是？',
+    options: [
+      '热搜',
+      '人身攻击',
+      '入社申请',
+      '每日刷数据'
+    ],
+    answer: 0,
+    explain: 'rs = 热搜。粉丝提醒别点某个热搜，通常是为了不给负面话题增加热度。' },
+
+  { level: 3, isAbbr: true, tag: 'yxh',
+    q: '粉丝说「又是 yxh 带节奏」，yxh 指的是？',
+    options: [
+      '营销号',
+      '优先生，粉丝等级高的用户',
+      '游戏号，专门刷数据的账号',
+      '应援号，粉丝站子'
+    ],
+    answer: 0,
+    explain: 'yxh = 营销号。指靠搬运、编造明星八卦吸引流量的账号。' },
+
+  { level: 3, isAbbr: true, tag: 'yjgj',
+    q: '评论区有人写「yjgj，这次舞台确实一般」，这里的「yjgj」是？',
+    options: [
+      '有句讲句，客观地说',
+      '一讲就尬，很尴尬',
+      '一句句讲，慢慢说',
+      '有酒就干，干杯'
+    ],
+    answer: 0,
+    explain: 'yjgj = 有句讲句。表示客观地说、不带偏见地讲。' },
+
+  { level: 3, isAbbr: true, tag: 'kdl',
+    q: 'CP 粉在弹幕里刷「kdl」，意思是？',
+    options: [
+      '磕到了，被甜到了',
+      '看到了，已阅',
+      '哭到了，很感动',
+      '可惜了，很遗憾'
+    ],
+    answer: 0,
+    explain: 'kdl = 磕到了。CP 粉用来表示被两人的互动甜到。' },
+
+  /* ===== Lv.4 骨灰（10 中文 + 3 缩写） ===== */
+  { level: 4, isAbbr: false, tag: '番位癌',
+    q: '「番位癌」形容的是什么？',
+    options: [
+      '对番位排名极度执念、斤斤计较',
+      '番位排第一、但实力配不上的演员',
+      '专门炒作番位话题的营销号',
+      '因番位问题引发的粉丝大战'
+    ],
+    answer: 0,
+    explain: '番位癌指对番位排名极度在意、过度计较。粉丝因番位开战叫“撕番”。' },
+
+  { level: 4, isAbbr: false, tag: '数字小姐',
+    q: '娱乐圈说的「数字小姐」指的是？',
+    options: [
+      '拍戏时不背台词、只念数字的演员',
+      '名字里带数字的女演员',
+      '数学很好、逻辑清晰的女明星',
+      '数字藏品/NFT 的女卖家'
+    ],
+    answer: 0,
+    explain: '数字小姐指拍戏不背台词、现场只念“1234”等数字、后期再配音的演员。' },
+
+  { level: 4, isAbbr: false, tag: '阴阳合同',
+    q: '「阴阳合同」是指？',
+    options: [
+      '一份对内一份对外、金额不同的两份合同',
+      '阴间和阳间签订的合同',
+      '白天和晚上分别签的合同',
+      '阴阳师联名的商业合同'
+    ],
+    answer: 0,
+    explain: '阴阳合同指同一交易签两份金额不同的合同，一份对外公开、一份私下执行，常被用于逃税。' },
+
+  { level: 4, isAbbr: false, tag: '屠版',
+    q: '论坛说某明星「屠版」了，意思是？',
+    options: [
+      '相关帖子多到刷满整个版面',
+      '把版面上的帖子全部删除',
+      '在版面上发起投票、刷票',
+      '版主对该明星相关内容进行封禁'
+    ],
+    answer: 0,
+    explain: '屠版指某明星的相关帖子多到刷满整个论坛或超话版面。' },
+
+  { level: 4, isAbbr: false, tag: '防爆',
+    q: '「防爆」在娱乐圈指的是？',
+    options: [
+      '防止对家艺人走红，提前打压、爆料',
+      '防止爆炸事故、注意安全',
+      '防止黑粉爆料、提前公关',
+      '防止粉丝脱粉、稳住粉群'
+    ],
+    answer: 0,
+    explain: '防爆指在竞争对手可能走红前，通过爆料、抹黑等方式提前打压。提前公关叫“压热搜”，稳住粉丝叫“固粉”。' },
+
+  { level: 4, isAbbr: false, tag: '抬轿子',
+    q: '「抬轿子」在饭圈是指？',
+    options: [
+      '配角或流量为他人作嫁衣、衬托主角',
+      '粉丝合力把偶像抬上热搜',
+      '后援会组织线下应援、抬应援物',
+      '粉丝之间互相吹捧、抬举'
+    ],
+    answer: 0,
+    explain: '抬轿子指演员或流量为他人作配、衬托，自己出力却让别人出彩。' },
+
+  { level: 4, isAbbr: false, tag: '撤热搜',
+    q: '「撤热搜」是指？',
+    options: [
+      '花钱或运作把话题从热搜榜上撤下',
+      '撤回已经发布的热搜话题',
+      '撤掉热搜榜的编辑人员',
+      '把热搜话题转为普通话题'
+    ],
+    answer: 0,
+    explain: '撤热搜指通过公关手段把负面话题从热搜榜上撤下，降低曝光。' },
+
+  { level: 4, isAbbr: false, tag: '下家',
+    q: '饭圈说的「下家」通常指？',
+    options: [
+      '脱粉后转而追的另一个偶像或圈子',
+      '下一家合作的公司或品牌',
+      '下属的粉丝后援会',
+      '下一个要撕的对家'
+    ],
+    answer: 0,
+    explain: '下家指粉丝脱粉后转而喜欢、追随的另一个偶像或饭圈。要撕的对手叫“对家”。' },
+
+  { level: 4, isAbbr: false, tag: '提纯',
+    q: '饭圈说的「提纯」，是指？',
+    options: [
+      '通过争议筛选出更忠诚的粉丝',
+      '提纯水的纯度、净化水质',
+      '提取纯粉丝、清理僵尸粉',
+      '提高粉丝的纯度、禁止多担'
+    ],
+    answer: 0,
+    explain: '提纯指通过制造争议、虐粉等方式，把立场不坚定的粉丝筛掉，留下更忠诚的核心粉。' },
+
+  { level: 4, isAbbr: false, tag: '泥塑',
+    q: '饭圈说的「泥塑」是指？',
+    options: [
+      '把偶像塑造成与本人性别气质不同的形象',
+      '用泥巴给偶像做雕塑',
+      '把偶像的照片做成泥人周边',
+      '粉丝集体创作偶像的同人小说'
+    ],
+    answer: 0,
+    explain: '泥塑（逆苏）指粉丝把偶像塑造成与本人性别气质相反的形象，如把男偶像叫“女儿”。同人创作叫“产粮”。' },
+
+  { level: 4, isAbbr: true, tag: 'be/he/oe',
+    q: 'CP 粉说这对 CP「be 了」，意思是？',
+    options: [
+      '结局是坏的，两人没能在一起或关系破裂',
+      '两人正式在一起了、修成正果',
+      '结局开放式、没有明确结论',
+      '两人被公司要求解绑、不再互动'
+    ],
+    answer: 0,
+    explain: 'be = bad ending，坏结局。he = happy ending，oe = open ending。被公司拆开叫“解绑”。' },
+
+  { level: 4, isAbbr: true, tag: 'blx',
+    q: '粉丝说「我 blx 了，先撤了」，blx 指的是？',
+    options: [
+      '玻璃心，容易受伤、受不了负面评论',
+      '保留了，先把内容保存下来',
+      '爆料侠，专门爆料的网友',
+      '辩论学，粉丝吵架的技巧'
+    ],
+    answer: 0,
+    explain: 'blx = 玻璃心。指心理脆弱、容易被负面评论伤到。' },
+
+  { level: 4, isAbbr: true, tag: 'ncf',
+    q: '网友骂「ncf 别来控评」，ncf 指的是？',
+    options: [
+      '脑残粉，指不理智、行为极端的粉丝',
+      '内场粉，有内场票的粉丝',
+      '牛叉粉，很厉害的资深粉丝',
+      '男宠粉，指男粉丝'
+    ],
+    answer: 0,
+    explain: 'ncf = 脑残粉。指不理智、行为极端、给偶像招黑的粉丝。' }
+];
+
+/* ============================================================
+   等级体系
+   ============================================================ */
+const RANKS = [
+  { min: 0,  max: 4,  level: 'LV.1', title: '纯路人',       emoji: '🍉', color: '#9a9a9a',
+    comment: '你只是路过瓜田，连瓜都没看清。热搜对你来说，大概就是“哦，又有人上热搜了”。' },
+  { min: 5,  max: 8,  level: 'LV.2', title: '吃瓜萌新',     emoji: '🌱', color: '#00E5FF',
+    comment: '会刷热搜，但看不懂评论区在吵什么。建议先补 30 集选秀综艺再来。' },
+  { min: 9,  max: 11, level: 'LV.3', title: '资深瓜农',     emoji: '🍿', color: '#E8FF00',
+    comment: '超话潜水员，黑话能听个八九不离十。再练练，反黑组的位置给你留着。' },
+  { min: 12, max: 13, level: 'LV.4', title: '饭圈十级学者', emoji: '🎓', color: '#FF2E88',
+    comment: '你能给新人做黑话科普了。但小心，知道太多也是一种负担。' },
+  { min: 14, max: 15, level: 'LV.5', title: '娱乐圈活化石', emoji: '🏛️', color: '#FFD700',
+    comment: '你本人就是一部行走的娱圈词典。建议直接去应聘营销号主编。' }
+];
+
+/* ============================================================
+   工具函数
+   ============================================================ */
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 打乱选项顺序，并同步更新正确答案索引
+function prepareQuestion(q) {
+  const order = shuffleArr([0, 1, 2, 3]);
+  return {
+    ...q,
+    options: order.map(i => q.options[i]),
+    answer: order.indexOf(q.answer)
+  };
+}
+
+/* ============================================================
+   抽题：Lv.1 抽 4、Lv.2 抽 4、Lv.3 抽 4、Lv.4 抽 3
+   约束：总缩写题 >= 4，且 Lv.2、Lv.3 各至少 1 道缩写题
+   不满足就重抽，最多尝试 300 次
+   ============================================================ */
+function pickQuestions() {
+  let fallback = null;
+
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const lv1 = shuffleArr(POOL.filter(q => q.level === 1)).slice(0, 4);
+    const lv2 = shuffleArr(POOL.filter(q => q.level === 2)).slice(0, 4);
+    const lv3 = shuffleArr(POOL.filter(q => q.level === 3)).slice(0, 4);
+    const lv4 = shuffleArr(POOL.filter(q => q.level === 4)).slice(0, 3);
+
+    const ordered = [
+      ...shuffleArr(lv1),
+      ...shuffleArr(lv2),
+      ...shuffleArr(lv3),
+      ...shuffleArr(lv4)
+    ];
+
+    const abbrCount = ordered.filter(q => q.isAbbr).length;
+    const lv2HasAbbr = lv2.some(q => q.isAbbr);
+    const lv3HasAbbr = lv3.some(q => q.isAbbr);
+
+    if (abbrCount >= 4 && lv2HasAbbr && lv3HasAbbr) {
+      return ordered;
+    }
+    if (!fallback) fallback = ordered;
+  }
+
+  return fallback;
+}
+
+/* ============================================================
+   应用状态
+   ============================================================ */
+const state = {
+  questions: [],
+  current: 0,
+  correctCount: 0,
+  wrongTags: [],
+  answered: false,
+  rank: null
+};
+
+const LEVEL_NAMES = { 1: 'Lv.1 入门', 2: 'Lv.2 进阶', 3: 'Lv.3 高手', 4: 'Lv.4 骨灰' };
+const TOTAL = 15;
+
+/* ============================================================
+   页面切换
+   ============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   开始测试
+   ============================================================ */
+function startQuiz() {
+  state.questions = pickQuestions().map(prepareQuestion);
+  state.current = 0;
+  state.correctCount = 0;
+  state.wrongTags = [];
+  state.answered = false;
+  state.rank = null;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+/* ============================================================
+   渲染当前题目
+   ============================================================ */
+function renderQuestion() {
+  const q = state.questions[state.current];
+  state.answered = false;
+
+  document.getElementById('q-index').textContent = state.current + 1;
+  document.getElementById('q-level-tag').textContent = LEVEL_NAMES[q.level];
+  document.getElementById('progress-fill').style.width = (state.current / TOTAL * 100) + '%';
+
+  document.getElementById('q-level').textContent = LEVEL_NAMES[q.level];
+  document.getElementById('q-text').textContent = q.q;
+
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.type = 'button';
+    btn.innerHTML = '<span class="opt-letter">' + letters[i] + '</span><span class="opt-text">' + opt + '</span>';
+    btn.addEventListener('click', () => selectOption(i, btn));
+    container.appendChild(btn);
+  });
+
+  document.getElementById('explain').classList.remove('show');
+  document.getElementById('btn-next').classList.add('hidden');
+}
+
+/* ============================================================
+   选择答案
+   ============================================================ */
+function selectOption(index, btn) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const q = state.questions[state.current];
+  const allBtns = document.querySelectorAll('.option');
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  const explainTag = document.getElementById('explain-tag');
+
+  if (index === q.answer) {
+    state.correctCount++;
+    btn.classList.add('correct');
+    explainTag.textContent = '✅ 答对了';
+    explainTag.className = 'explain-tag ok';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.answer].classList.add('correct');
+    explainTag.textContent = '❌ 答错了';
+    explainTag.className = 'explain-tag bad';
+    state.wrongTags.push(q.tag);
+  }
+
+  document.getElementById('explain-text').textContent = q.explain;
+  document.getElementById('explain').classList.add('show');
+
+  document.getElementById('progress-fill').style.width = ((state.current + 1) / TOTAL * 100) + '%';
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.classList.remove('hidden');
+  nextBtn.textContent = state.current === TOTAL - 1 ? '查看结果' : '下一题';
+}
+
+/* ============================================================
+   下一题 / 进入结果页
+   ============================================================ */
+function goNext() {
+  if (state.current >= TOTAL - 1) {
+    showResult();
+    return;
+  }
+  state.current++;
+  renderQuestion();
+}
+
+/* ============================================================
+   计算等级
+   ============================================================ */
+function getRank(score) {
+  return RANKS.find(r => score >= r.min && score <= r.max) || RANKS[0];
+}
+
+/* ============================================================
+   展示结果
+   ============================================================ */
+function showResult() {
+  const score = state.correctCount;
+  const rank = getRank(score);
+  state.rank = rank;
+
+  document.getElementById('rank-emoji').textContent = rank.emoji;
+  document.getElementById('rank-level').textContent = rank.level;
+  document.getElementById('rank-title').textContent = rank.title;
+  document.getElementById('rank-title').style.color = rank.color;
+  document.getElementById('comment-text').textContent = rank.comment;
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-caption').textContent = '答对 ' + score + ' / ' + TOTAL + ' 题';
+
+  const ring = document.getElementById('score-ring');
+  ring.style.setProperty('--ring-color', rank.color);
+  ring.style.setProperty('--p', 0);
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      ring.style.setProperty('--p', Math.round(score / TOTAL * 100));
+    }, 50);
+  });
+
+  const blindList = document.getElementById('blind-list');
+  blindList.innerHTML = '';
+  if (state.wrongTags.length === 0) {
+    blindList.innerHTML = '<span class="blind-none">零盲区，你是真的懂王 👑</span>';
+  } else {
+    state.wrongTags.slice(0, 3).forEach(tag => {
+      const span = document.createElement('span');
+      span.className = 'blind-tag';
+      span.textContent = tag;
+      blindList.appendChild(span);
+    });
+    if (state.wrongTags.length > 3) {
+      const more = document.createElement('span');
+      more.className = 'blind-tag';
+      more.textContent = '等 ' + state.wrongTags.length + ' 个';
+      blindList.appendChild(more);
+    }
+  }
+
+  document.getElementById('share-box').textContent =
+    '「我在娱乐圈黑话测试拿了 ' + rank.level + '「' + rank.title + '」，答对 ' + score + '/' + TOTAL + ' 题，你敢来试试？」';
+
+  showScreen('screen-result');
+}
+
+/* ============================================================
+   复制分享文案（含降级方案）
+   ============================================================ */
+function getShareText() {
+  const rank = state.rank || getRank(state.correctCount);
+  return '我在娱乐圈黑话测试拿了 ' + rank.level + '「' + rank.title + '」，答对 ' + state.correctCount + '/' + TOTAL + ' 题，你敢来试试？';
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  showToast(ok ? '已复制，去分享吧' : '复制失败，请手动选择文本');
+}
+
+function copyShare() {
+  const text = getShareText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('已复制，去分享吧'))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+document.getElementById('btn-start').addEventListener('click', startQuiz);
+document.getElementById('btn-next').addEventListener('click', goNext);
+document.getElementById('btn-restart').addEventListener('click', startQuiz);
+document.getElementById('btn-copy').addEventListener('click', copyShare);
+</script>
+</body>
+</html>
